@@ -4,7 +4,7 @@ const dotenv = require('dotenv');
 const ConnectDB = require('./db/ConnectDB');
 const app = express();
 const router = require('./routes/DBOperRoutes');
-const bodyParser = require('body-parser');
+const inventoryRouter = require('./routes/InventoryRoutes');
 const cors = require("cors")
 dotenv.config();
 //using the port in environmental variable or 3000
@@ -12,7 +12,6 @@ const port = process.env.PORT || 3000;
 
 // middleware to parse incoming request in bodies
 app.use(express.json());
-app.use(bodyParser.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors())
 // initialize the database connection pool
@@ -29,6 +28,7 @@ let pool;
 
     // use the router
     app.use("/", router);
+    app.use("/api/inventory", inventoryRouter);
 
     // start the server
     app.listen(port, () => {

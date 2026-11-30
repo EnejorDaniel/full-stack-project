@@ -5,17 +5,44 @@
 ## This repository contains a complete three-tier web application built using:
 
 - `Frontend` : React.js with Vite, axios
-- `Backend` : Node.js with Express, Sequelize ORM
+- `Backend` : Node.js with Express and mysql2
 - `Database` : MySQL (can be hosted or local)
 
 You can deploy this app on any Linux Server , especially AWS EC2 instance , along with a MySQL database (e.g., AWS RDS).
+
+## Library inventory setup
+
+The inventory API stores catalogue holdings, active loans and individual supply receipts in MySQL. Copy `backend/.env.example` to `backend/.env`, set the MySQL host, user and password, and copy `frontend/.env.example` to `frontend/.env`. The configured MySQL account needs permission to create the database on first startup and to manage tables within it.
+
+Install the project dependencies and PM2, then start both services from the `full-stack-project` directory:
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env
+npm install --global pm2
+Push-Location backend; npm install; Pop-Location
+Push-Location frontend; npm install; Pop-Location
+pm2 start ecosystem.config.cjs
+pm2 status
+```
+
+The ecosystem starts `nln-inventory-api` on port 3000 and `nln-inventory-web` on port 5000. Manage them with:
+
+```powershell
+pm2 logs nln-inventory-api
+pm2 restart nln-inventory-api nln-inventory-web
+pm2 stop nln-inventory-api nln-inventory-web
+pm2 save
+```
+
+Backend startup creates the inventory tables. `INVENTORY_SEED_DEMO_DATA=true` seeds an empty database with illustrative sample records; set it to `false` for a clean production collection. The API is available at `http://localhost:3000/api/inventory`; the existing user-management API remains at the root path.
 
 ###  If you want to run this MERN Stack app locally, you can use `Docker and Docker compose` to run Frontend, Backend, MySQL and PHPMyAdmin.
 
 ## 🐋 Prerequisite for running with Docker:
   - Just Jump to `10. Run MySQL Database Locally along with PHPMyAdmin (with docker compose file)` section of this `README` and install Docker.
   - Then cd into `run_mern_stack_with_docker_compose` folder and add you machine IP under `environment` of `frontend` on  `docker-compose.yml`
-      - VITE_API_URL=http://`<Your Machine IP>`:3000
+      - VITE_API_URL=http://`<Your Machine IP>`:3000/api/inventory
   - Then Run the `docker-compose up` command to run the whole stack.
   - Now you can access the app on your local machine at `http://localhost:5000`
   - Access Backend API at `http://localhost:3000` and PHPMyAdmin at `http://localhost:8085`.
@@ -119,7 +146,7 @@ cp .env.example .env
 sudo nano .env
 
 # Update the following variable to point to your backend API URL:
-VITE_API_URL=http://your-backend-server-ip:3000
+VITE_API_URL=http://your-backend-server-ip:3000/api/inventory
 
 # Save and exit (`Ctrl + X`, then `Y`, then `Enter`).
 
